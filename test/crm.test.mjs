@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { today, offset } from '../domain.mjs';
-import { STALE_DAYS, WON, lastActivity, daysSilent, isStale, flags, inSmartList, sortCases, logActivity, validateCloseOutcome, funnel, daysBetween } from '../crm.mjs';
+import { STALE_DAYS, WON, day, lastActivity, daysSilent, isStale, flags, inSmartList, sortCases, logActivity, validateCloseOutcome, funnel, daysBetween } from '../crm.mjs';
 
 const sak = (overrides = {}) => ({
   id: 's1', name: 'Eksempelsak', municipality: 'Trondheim', owner: 'Thomas', status: 'Dialog', source: 'Nettside',
@@ -107,4 +107,19 @@ test('salgstrakt uten saker gir null i stedet for prosent og median', () => {
   const f = funnel([], '2026-01-01', '2026-12-31');
   assert.deepEqual([f.registered, f.agreementRate, f.startRate, f.daysToAgreement, f.daysToStart], [0, null, null, null, null]);
   assert.deepEqual([f.bySource, f.outcomes], [[], []]);
+});
+
+test('tidspunkt regnes som dato i norsk tid, ikke UTC', () => {
+  assert.equal(day('2026-01-14T23:30:00.000Z'), '2026-01-15'); // vintertid, UTC+1
+  assert.equal(day('2026-07-14T22:30:00.000Z'), '2026-07-15'); // sommertid, UTC+2
+  assert.equal(day('2026-01-14T10:00:00.000Z'), '2026-01-14');
+  assert.equal(day('2026-01-14'), '2026-01-14'); // dato uten klokkeslett er uendret
+  assert.equal(day(''), '');
+  assert.equal(day('ikke en dato'), '');
+  const c = sak({ createdAt: '2026-01-01', activities: [{ at: '2026-01-14T23:30:00.000Z' }] });
+  assert.equal(lastActivity(c), '2026-01-15');
+  assert.equal(isStale(c, '2026-01-28'), false); // 13 dager i norsk tid
+  assert.equal(isStale(c, '2026-01-29'), true);
+  const logged = logActivity(sak(), { type: 'Telefon', outcome: 'Fikk kontakt', actor: 'Thomas' }, '2026-01-14T23:30:00.000Z');
+  assert.equal(logged.lastContact, '2026-01-15');
 });

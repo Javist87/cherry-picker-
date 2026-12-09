@@ -11,7 +11,15 @@ export const WON = CLOSE_OUTCOMES[0];
 export const STALE_DAYS = 14;
 const NOTE_MAX = 200;
 
-const day = value => (value || '').slice(0, 10);
+const OSLO = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' });
+// Datoer uten klokkeslett beholdes. Tidspunkt (ISO, UTC) gjøres om til dato i norsk tid, slik at en aktivitet
+// logget kort etter midnatt i Norge ikke havner på dagen før.
+export function day(value) {
+  const text = String(value || '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const parsed = new Date(text);
+  return Number.isNaN(parsed.getTime()) ? '' : OSLO.format(parsed);
+}
 export function daysBetween(from, to) {
   return Math.round((Date.parse(to + 'T12:00:00Z') - Date.parse(from + 'T12:00:00Z')) / 86400000);
 }
@@ -90,7 +98,7 @@ export function logActivity(c, { type, outcome = '', note = '', actor }, stamp =
   return {
     ...c,
     activities: [...(c.activities || []), activity],
-    lastContact: type === 'Notat' ? c.lastContact : stamp.slice(0, 10),
+    lastContact: type === 'Notat' ? c.lastContact : day(stamp),
     history: [...(c.history || []), { at: stamp, text: 'Aktivitet: ' + type + (outcome ? ' · ' + outcome : '') }],
   };
 }
