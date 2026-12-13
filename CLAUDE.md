@@ -20,3 +20,6 @@ Levert som utkast-PR fra `javsit87/admiring-franklin-0kh3be`: `docs/decision-bri
 
 ## Status – demoversjon, 14. november 2026
 `npm run demo` starter API og klient med testbrukere for alle roller, superbruker og leder først. Nye visninger i API-modus: Tilgang, Revisjonslogg, Oppsett, Nettskjema, eksport, aggregater og eierskifte. Se `docs/demo-guide.md`. Superbrukeren finnes bare i utviklingsadapteren (B-12 er åpen). Demoen skal kjøre lokalt og ikke legges ut eksternt.
+
+## Status – CRM-tillegg, 14. november 2026
+Levert som utkast-PR fra `claude/optimistic-archimedes-lktzfr` etter oppdrag fra Thomas: `docs/crm-features.md` (sammenligning med Lime, Salesforce, Pipedrive og prioritering), `crm.mjs` (aktivitetslogg, stillstandsvarsel, smarte lister, sortering, utfall, salgstrakt), ny serveroperasjon `activity.create` og feltet `closeOutcome`, `test/crm.test.mjs`, `test/api/activities.test.mjs` (N-23) og `test/browser-crm.mjs`. `app.mjs`, `style.css`, `client/` og `server/` er endret. `domain.mjs`, `index.html`, `test/domain.test.mjs` og `test/browser.mjs` er ikke endret. Kodeverk, terskel og konverteringsdefinisjon er forslag (Å-1 til Å-6). B-01 til B-12 er fortsatt åpne.
